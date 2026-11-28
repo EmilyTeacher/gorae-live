@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<style>html, body { margin: 0; background: #040a18; } [hidden] { display: none !important; }</style>
+<title>GORAE LIVE — JUMP 랭킹</title>
+</head>
+<body>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Press+Start+2P&display=swap");
+  .gl { --bg: #040a18; --ink: #EEF3FF; --ink-2: #C8D5EF; --ink-3: #9CADCF; --line: rgba(130,165,255,.16); --line-2: rgba(130,165,255,.28);
+    --card: linear-gradient(160deg, rgba(22,40,86,.55), rgba(7,15,36,.82)); --red: #E8364A; --gold: 246 199 88; --cyan: 52 226 210; --violet: 168 128 255; --blue: 84 146 255;
+    --acc: var(--gold); --display: "Oswald", "Pretendard Variable", Pretendard, "Arial Narrow", sans-serif; --pixel: "Press Start 2P", monospace;
+    color-scheme: dark; background: radial-gradient(120% 60% at 50% 0%, #0d2150 0%, var(--bg) 60%) var(--bg); color: var(--ink); min-height: 100vh;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
+  .gl *, .gl *::before, .gl *::after { box-sizing: border-box; }
+  .gl button, .gl select { font: inherit; color: inherit; }
+  .page { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: .06em; }
+  .brand i { font-style: normal; color: var(--red); margin-left: 6px; font-size: .8rem; letter-spacing: .12em; }
+  .testflag { font-size: .8rem; font-weight: 700; color: #ffd9de; background: rgba(232,54,74,.18); border: 1px solid rgba(232,54,74,.6); border-radius: 999px; padding: 3px 10px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  .hero { display: flex; align-items: center; gap: 12px; border-color: rgb(var(--gold) / .35); }
+  .hero img { width: 76px; height: 72px; object-fit: contain; image-rendering: pixelated; flex: none; }
+  .hero h1 { margin: 0; font-family: var(--pixel); font-weight: 400; font-size: .95rem; line-height: 1.7; color: rgb(var(--gold)); text-shadow: 2px 2px 0 #12306b; }
+  .hero p { margin: 2px 0 0; font-size: .9rem; color: var(--ink-2); }
+  .boards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .boards button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 74px; padding: 8px 2px 7px; background: rgba(8,16,40,.7); border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; }
+  .boards button svg { width: 24px; height: 24px; shape-rendering: crispEdges; color: rgb(var(--c)); }
+  .boards button b { font-size: .95rem; font-weight: 800; }
+  .boards button small { font-family: var(--display); font-size: .62rem; letter-spacing: .08em; color: var(--ink-3); white-space: nowrap; }
+  .boards button[aria-selected="true"] { background: rgb(var(--c) / .16); border-color: rgb(var(--c) / .9); box-shadow: 0 0 14px rgb(var(--c) / .25); }
+  .boards button[aria-selected="true"] small { color: rgb(var(--c)); }
+  .gl :focus-visible { outline: 3px solid rgb(var(--gold)); outline-offset: 2px; }
+  .filters { display: flex; flex-direction: column; gap: 8px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chips button { flex: none; min-height: 38px; padding: 0 13px; border-radius: 999px; background: rgba(8,16,40,.7); border: 1px solid var(--line-2); font-size: .9rem; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: rgb(var(--acc) / .2); border-color: rgb(var(--acc)); color: #fff; }
+  .selrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .selrow label { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 3px; font-size: .78rem; color: var(--ink-3); }
+  .selrow select { min-height: 40px; padding: 0 10px; border-radius: 10px; background: #0a1634; border: 1px solid var(--line-2); font-size: .95rem; }
+  .bhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .bhead h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: .04em; color: rgb(var(--acc)); }
+  .bhead h2 span { font-family: inherit; font-size: 1rem; color: var(--ink); margin-left: 8px; font-weight: 700; letter-spacing: 0; }
+  .bhead em { font-style: normal; font-size: .85rem; color: var(--ink-2); }
+  .rule { margin: 0 0 10px; font-size: .85rem; color: var(--ink-3); }
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin: 6px 0 12px; }
+  .pod { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .pod img { width: 58px; height: 55px; object-fit: contain; image-rendering: pixelated; margin-bottom: -2px; }
+  .pod .who { font-weight: 800; font-size: 1rem; overflow-wrap: anywhere; line-height: 1.3; padding: 0 2px; }
+  .pod .val { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.2; color: rgb(var(--m)); }
+  .pod .val small { font-family: inherit; font-size: .8rem; font-weight: 500; margin-left: 2px; color: var(--ink-2); }
+  .pod .step { width: 100%; margin-top: 6px; display: grid; place-items: center; font-family: var(--pixel); font-size: .9rem; color: #0a1634;
+    background: linear-gradient(rgb(var(--m)), rgb(var(--md))); box-shadow: inset 0 4px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.18); border-radius: 6px 6px 0 0; }
+  .pod.r1 { --m: 246 199 88; --md: 201 146 34; } .pod.r1 .step { height: 74px; } .pod.r1 .who { font-size: 1.12rem; color: #fff; }
+  .pod.r2 { --m: 190 222 255; --md: 110 150 205; } .pod.r2 .step { height: 52px; }
+  .pod.r3 { --m: 240 150 112; --md: 176 88 58; } .pod.r3 .step { height: 38px; }
+  .pod.none .who { color: var(--ink-3); font-weight: 600; font-size: .85rem; } .pod.none .step { opacity: .35; }
+  .me { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border-radius: 12px; background: rgb(var(--cyan) / .12); border: 1px solid rgb(var(--cyan) / .7); }
+  .me b { font-family: var(--display); font-size: 1.3rem; color: rgb(var(--cyan)); white-space: nowrap; }
+  .me div { flex: 1; min-width: 0; font-size: .92rem; } .me div small { display: block; color: var(--ink-2); font-size: .82rem; }
+  .me strong { font-family: var(--display); font-size: 1.15rem; white-space: nowrap; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; gap: 8px; padding: 9px 4px; border-top: 1px solid var(--line); }
+  .list li.mine { background: rgb(var(--cyan) / .1); border-radius: 8px; }
+  .list .no { font-family: var(--display); font-size: 1.05rem; color: var(--ink-3); text-align: center; }
+  .list .nm { font-weight: 700; min-width: 0; } .list .nm small { display: block; font-weight: 500; font-size: .78rem; color: var(--ink-3); }
+  .list .vl { font-family: var(--display); font-weight: 700; font-size: 1.15rem; white-space: nowrap; } .list .vl small { font-size: .75rem; font-weight: 500; color: var(--ink-3); margin-left: 2px; }
+  .more { width: 100%; min-height: 42px; margin-top: 8px; border-radius: 10px; background: rgba(8,16,40,.7); border: 1px solid var(--line-2); font-weight: 700; cursor: pointer; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px 10px; text-align: center; }
+  .empty img { width: 84px; height: 80px; object-fit: contain; image-rendering: pixelated; opacity: .9; }
+  .empty b { font-size: 1.05rem; } .empty span { font-size: .9rem; color: var(--ink-2); max-width: 22em; }
+  .foot { font-size: .82rem; color: var(--ink-3); } .foot b { color: var(--ink-2); }
+  .tester { border-style: dashed; } .tester h3 { margin: 0 0 6px; font-size: .95rem; color: #ffd9de; }
+  .tester p { margin: 6px 0 0; font-size: .82rem; color: var(--ink-3); }
+  @media (min-width: 600px) { .boards { grid-template-columns: repeat(6, 1fr); } .hero h1 { font-size: 1.15rem; } }
+  @media (prefers-reduced-motion: no-preference) { .pod.r1 img { animation: hop 1s steps(2) infinite; } @keyframes hop { 50% { transform: translateY(-4px); } } }
+</style>
+<div class="gl">
+  <div class="page">
+    <header class="top">
+      <div class="brand">GORAE LIVE<i>● JUMP</i></div>
+      <a class="testflag" href="./" style="text-decoration:none">← GORAE LIVE</a>
+    </header>
+    <section class="panel hero">
+      <img src="assets/jump/gorae-combo.png" alt="">
+      <div><h1>GORAE JUMP RANKING</h1><p>계단을 오른 만큼, 꾸준히 한 만큼 이름이 올라가요.</p></div>
+    </section>
+    <nav class="boards" id="boards" role="tablist" aria-label="랭킹 종류"></nav>
+    <section class="filters" aria-label="기간과 교재">
+      <div class="chips" id="periods" role="group" aria-label="기간"></div>
+      <div class="selrow">
+        <label id="yearWrap" hidden>연도<select id="yearSel"></select></label>
+        <label>과정<select id="courseSel"></select></label>
+        <label>교재<select id="bookSel"></select></label>
+      </div>
+    </section>
+    <section class="panel" id="board" aria-live="polite">
+      <div class="bhead"><h2 id="bTitle"></h2><em id="bPeriod"></em></div>
+      <p class="rule" id="bRule"></p>
+      <div id="bBody"></div>
+    </section>
+    <p class="foot">이름은 가려서 보여 줍니다. <b>코인 잔액과 선물 교환 내역은 랭킹에 나오지 않고, 순위로 코인을 더 받지 않습니다.</b> 한 주는 월요일부터 일요일까지입니다.</p>
+    <p class="foot">내 순위와 자세한 기록은 학습앱에 로그인해서 <b>MY GORAE</b>에서 볼 수 있어요.</p>
+  </div>
+</div>
+<script>
+/**
+ * GORAE JUMP 랭킹 집계 (jump_events 탭의 줄 → 랭킹 6종)
+ *
+ * 이 파일은 구글 스크립트(고래라이브 API)에 그대로 붙여 넣을 수 있게 옛 문법으로만 썼습니다. 시험 화면과 Node 시험도 같은 파일을 씁니다.
+ * 아무것도 쓰지 않고 읽은 줄을 계산만 합니다.
+ *
+ * 규칙 (2026-11-27 원장 확정)
+ *  - 같은 게임 고유 ID는 한 번만 셉니다. 학생은 이름이 아니라 학생 고유 ID로 묶습니다.
+ *  - 날짜는 기록의 play_date(한국 시간), 한 주는 월요일~일요일.
+ *  - 계단왕: 평가 모드에서 클리어한 판의 계단 합계        - 최고 기록왕: 평가 모드에서 클리어한 한 판의 최고 계단
+ *  - 어휘왕: 평가 모드 전체(실패한 판 포함) 첫 시도 정답 수 ÷ 문제 수, 최소 판 수·문제 수를 넘은 학생만, 동점이면 정답 수가 많은 쪽
+ *  - 콤보왕: 평가 모드 최대 연속 정답
+ *  - 성실왕: 끝까지 마친 판이 있는 날짜 수(모든 모드, 하루에 여러 판도 1일)   - 성장왕: 얻은 경험치 합계(모든 모드)
+ *  - 같은 값은 공동 순위(1, 1, 2 …). 응답에는 가린 이름만 넣고 학생 고유 ID·코인은 넣지 않습니다.
+ */
+var JUMP_RANK_CONFIG = {
+  // 어휘왕 최소 기준 (관리자가 바꿀 수 있는 값)
+  vocabMin: { week: { games: 5, questions: 100 }, month: { games: 15, questions: 300 }, long: { games: 15, questions: 300 } },
+  // 교재별이 기본인 랭킹 / 전체 교재 통합도 되는 랭킹
+  bookOnly: ['stair', 'high', 'vocab', 'combo']
+};
+/**
+ * 학습 과정: 학생의 학년이 아니라 교재의 수준으로 나눕니다. 순서가 곧 화면에 보이는 순서입니다.
+ * 어느 교재가 어느 과정인지는 jump_events 탭이 아니라 별도 대응표(교재 ID → 과정)로 관리합니다 (아래 JUMP_BOOK_COURSE).
+ */
+var JUMP_COURSES = [
+  { id: 'PHONICS', ko: '파닉스' }, { id: 'ELEMENTARY_BASIC', ko: '초등 기초' }, { id: 'ELEMENTARY_ADVANCED', ko: '초등 심화' },
+  { id: 'MIDDLE_SCHOOL', ko: '중등' }, { id: 'HIGH_SCHOOL', ko: '고등' }, { id: 'CSAT', ko: '수능' }
+];
+// 교재 ID → 과정. 실제 분류는 원장 확인 후 채웁니다. 여기에 없는 교재는 과정 필터에서만 빠지고, 교재별 랭킹에는 그대로 나옵니다.
+var JUMP_BOOK_COURSE = {};
+var JUMP_BOARDS = [
+  { id: 'stair', title: 'STAIR KING', ko: '계단왕', unit: '계단', note: '평가 모드에서 클리어한 판의 계단 합계' },
+  { id: 'high', title: 'HIGH SCORE', ko: '최고 기록왕', unit: '계단', note: '평가 모드에서 클리어한 한 판의 최고 계단' },
+  { id: 'vocab', title: 'VOCABULARY MASTER', ko: '어휘왕', unit: '%', note: '평가 모드 첫 시도 정답률' },
+  { id: 'combo', title: 'COMBO KING', ko: '콤보왕', unit: '연속', note: '평가 모드 최대 연속 정답' },
+  { id: 'daily', title: 'DAILY HERO', ko: '성실왕', unit: '일', note: '끝까지 학습한 날 수 (모든 모드)' },
+  { id: 'xp', title: 'XP MASTER', ko: '성장왕', unit: 'XP', note: '기간 안에 얻은 경험치 (모든 모드)' }
+];
+
+function jumpMask_(raw) {
+  var name = String(raw == null ? '' : raw).replace(/\(.*?\)|\[.*?\]/g, '').replace(/\s+/g, '');
+  if (!name) return '';
+  if (/[○◯*]/.test(name)) return name.replace(/[◯*]/g, '○');
+  var ch = name.split('');
+  if (ch.length === 1) return '○';
+  if (ch.length === 2) return ch[0] + '○';
+  var mid = ''; for (var i = 0; i < ch.length - 2; i++) mid += '○';
+  return ch[0] + mid + ch[ch.length - 1];
+}
+function jumpYmd_(y, m, d) { var t = new Date(Date.UTC(y, m - 1, d)); return t.toISOString().slice(0, 10); }
+function jumpAddDays_(ymd, n) { var p = ymd.split('-'); var t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return t.toISOString().slice(0, 10); }
+/** today: 'YYYY-MM-DD' (한국 날짜). type: week | lastweek | month | lastmonth | year | all */
+function jumpPeriod_(today, type, year) {
+  var p = today.split('-'), y = +p[0], m = +p[1];
+  var dow = new Date(Date.UTC(y, m - 1, +p[2])).getUTCDay(), mon = jumpAddDays_(today, -((dow + 6) % 7));   // 월요일
+  if (type === 'week') return { type: type, kind: 'week', from: mon, to: jumpAddDays_(mon, 6), label: '이번 주' };
+  if (type === 'lastweek') return { type: type, kind: 'week', from: jumpAddDays_(mon, -7), to: jumpAddDays_(mon, -1), label: '지난주' };
+  if (type === 'month') return { type: type, kind: 'month', from: jumpYmd_(y, m, 1), to: jumpYmd_(y, m + 1, 0), label: '이번 달' };
+  if (type === 'lastmonth') return { type: type, kind: 'month', from: jumpYmd_(y, m - 1, 1), to: jumpYmd_(y, m, 0), label: '지난달' };
+  if (type === 'year') { var yy = year || y; return { type: type, kind: 'long', from: yy + '-01-01', to: yy + '-12-31', label: yy + '년' }; }
+  return { type: 'all', kind: 'long', from: '0000-01-01', to: '9999-12-31', label: '전체' };
+}
+function jumpTrue_(v) { return v === true || v === 'TRUE' || v === 'true'; }
+
+/**
+ * rows: jump_events 의 줄들(머리줄 이름을 키로 한 객체). opts: { today, period, year, book, course, courses, config }
+ * book: 교재 ID 또는 ''(전체 교재 — 성실왕·성장왕만 의미가 있음)
+ * course: 과정 ID 또는 ''. courses: 교재 ID → 과정 대응표(없으면 JUMP_BOOK_COURSE). 과정을 고르면 그 과정의 교재들만 함께 셉니다.
+ */
+function jumpRankings(rows, opts) {
+  var cfg = opts.config || JUMP_RANK_CONFIG, per = jumpPeriod_(opts.today, opts.period || 'week', opts.year), book = opts.book || '';
+  var courseOf = opts.courses || JUMP_BOOK_COURSE, course = opts.course || '';
+  var seen = {}, books = {}, years = {}, st = {}, i;
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r || r.event_type !== 'jump_complete' || !r.game_id || !r.student_uid || seen[r.game_id]) continue;
+    seen[r.game_id] = 1;
+    var date = String(r.play_date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    books[r.book_id] = r.book_name; years[date.slice(0, 4)] = 1;
+    if (date < per.from || date > per.to) continue;
+    if (book && r.book_id !== book) continue;
+    if (course && courseOf[r.book_id] !== course) continue;
+    var uid = String(r.student_uid), s = st[uid] || (st[uid] = { name: '', last: '', stair: 0, high: 0, ok: 0, q: 0, games: 0, combo: 0, days: {}, xp: 0, plays: 0 });
+    var ended = String(r.ended_at || date);
+    if (ended >= s.last) { s.last = ended; s.name = r.student_name; }       // 이름이 바뀌었으면 가장 최근 것
+    var total = +r.total || 0, ok = +r.first_ok || 0, wrong = +r.first_wrong || 0;
+    s.plays++; s.xp += +r.xp || 0;
+    if (total > 0 && ok + wrong >= total) s.days[date] = 1;                 // 끝까지 마친 판
+    if (r.mode === 'eval') {
+      s.games++; s.ok += ok; s.q += total; if ((+r.best_combo || 0) > s.combo) s.combo = +r.best_combo;
+      if (jumpTrue_(r.cleared)) { s.stair += +r.stairs || 0; if ((+r.stairs || 0) > s.high) s.high = +r.stairs; }
+    }
+  }
+  var min = cfg.vocabMin[per.kind] || cfg.vocabMin.long, list = [];
+  for (var k in st) if (st.hasOwnProperty(k)) { var d = 0; for (var dd in st[k].days) if (st[k].days.hasOwnProperty(dd)) d++; st[k].dayCount = d; st[k].uid = k; list.push(st[k]); }
+
+  function board(value, tie, show, eligible) {
+    var arr = [];
+    for (var a = 0; a < list.length; a++) { var x = list[a]; if (eligible && !eligible(x)) continue; var v = value(x); if (v > 0) arr.push({ s: x, v: v, t: tie ? tie(x) : 0 }); }
+    arr.sort(function (p, q) { return q.v - p.v || q.t - p.t || (jumpMask_(p.s.name) < jumpMask_(q.s.name) ? -1 : 1); });
+    var out = [], rank = 0, pv = null, pt = null;
+    for (var b = 0; b < arr.length; b++) {
+      if (arr[b].v !== pv || arr[b].t !== pt) { rank++; pv = arr[b].v; pt = arr[b].t; }      // 같은 값은 공동 순위
+      out.push({ rank: rank, name: jumpMask_(arr[b].s.name), value: show ? show(arr[b].s) : arr[b].v, detail: '', _uid: arr[b].s.uid, _s: arr[b].s });
+    }
+    return out;
+  }
+  var pct = function (x) { return x.q ? Math.round(x.ok / x.q * 1000) / 10 : 0; };
+  var boards = {
+    stair: board(function (x) { return x.stair; }),
+    high: board(function (x) { return x.high; }),
+    vocab: board(function (x) { return x.q ? x.ok / x.q : 0; }, function (x) { return x.ok; }, pct, function (x) { return x.games >= min.games && x.q >= min.questions; }),
+    combo: board(function (x) { return x.combo; }),
+    daily: board(function (x) { return x.dayCount; }),
+    xp: board(function (x) { return x.xp; })
+  };
+  var id, n;
+  for (n = 0; n < boards.vocab.length; n++) boards.vocab[n].detail = boards.vocab[n]._s.ok + ' / ' + boards.vocab[n]._s.q + '문제 · ' + boards.vocab[n]._s.games + '판';
+  for (n = 0; n < boards.stair.length; n++) boards.stair[n].detail = '클리어 기록 합계';
+  // 어휘왕 기준에 못 미친 학생 수(이름 없이 숫자만) — "조금만 더 하면 순위에 들어요" 안내용
+  var waiting = 0; for (n = 0; n < list.length; n++) if (list[n].games > 0 && !(list[n].games >= min.games && list[n].q >= min.questions)) waiting++;
+  // 본인 순위 조회용: 학생 고유 ID → 랭킹별 순위. 공개 응답에는 넣지 않고(opts.withUid 일 때만) 로그인한 본인 조회에만 씁니다.
+  var mine = {};
+  for (id in boards) if (boards.hasOwnProperty(id)) for (n = 0; n < boards[id].length; n++) {
+    var e = boards[id][n];
+    if (opts.withUid) { (mine[e._uid] = mine[e._uid] || {})[id] = { rank: e.rank, value: e.value, detail: e.detail, of: boards[id].length }; }
+    delete e._uid; delete e._s;
+  }
+  var bookList = [], yearList = [];
+  for (id in books) if (books.hasOwnProperty(id)) bookList.push({ id: id, name: books[id], course: courseOf[id] || '' });
+  bookList.sort(function (p, q) { return p.name < q.name ? -1 : 1; });
+  for (id in years) if (years.hasOwnProperty(id)) yearList.push(+id);
+  yearList.sort();
+  var res = { period: per, book: book, course: course, books: bookList, years: yearList, vocabMin: min, vocabWaiting: waiting, boards: boards };
+  if (opts.withUid) res.mine = mine;
+  return res;
+}
+
+/*
+ * 검증된 공식 기록과 아닌 기록의 구분 (2026-11-28 원장 지시)
+ * 학생 기기가 보내는 값(게임 버전 이름 포함)으로는 검증 여부를 판단하지 않습니다. 기기에서 바꿀 수 있기 때문입니다.
+ * 지금 jump_events 의 모든 줄은 "기기가 계산한 값을 서버가 범위만 검사한" 미검증 기록입니다.
+ * 서버 직접 채점을 만들 때는 서버가 채점을 마친 뒤 스스로 검증 표시를 붙입니다(요청 본문에서 받지 않는 값).
+ * 그 표시를 어디에 둘지(새 열 또는 새 탭)는 그때 원장 승인을 받아 정합니다.
+ */
+
+/**
+ * 확인이 필요한 기록(관리자만 보는 목록용). 랭킹에서 자동으로 빼지 않고, 선생님이 보고 판단합니다.
+ * 걸린 시간이 짧다는 이유만으로 거절하지 않기로 했으므로(2026-11-27) 여기서 표시만 합니다.
+ *  fast  : 문제당 평균 1초 미만 (게임은 한 문제마다 계단 오르는 움직임이 있어 보통 2초 이상 걸립니다)
+ *  many  : 같은 학생이 하루에 limits.gamesPerDay(기본 60)판 넘게 함
+ * 돌려주는 값: [{ game_id, student_name, play_date, reasons: ['fast', …] }] — 학생 실명이 들어 있으므로 공개 응답에 넣지 않습니다.
+ */
+function jumpReview_(rows, limits) {
+  var lim = limits || {}, perQ = lim.secondsPerQuestion || 1, maxDay = lim.gamesPerDay || 60, seen = {}, day = {}, out = [], i, r, key;
+  for (i = 0; i < rows.length; i++) { r = rows[i]; if (!r || r.event_type !== 'jump_complete' || !r.game_id || seen[r.game_id]) continue; seen[r.game_id] = 1; key = r.student_uid + '|' + r.play_date; day[key] = (day[key] || 0) + 1; }
+  seen = {};
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i]; if (!r || r.event_type !== 'jump_complete' || !r.game_id || seen[r.game_id]) continue; seen[r.game_id] = 1;
+    var reasons = [], answered = (+r.first_ok || 0) + (+r.first_wrong || 0);
+    if (answered >= 5 && (+r.seconds || 0) < answered * perQ) reasons.push('fast');
+    if (day[r.student_uid + '|' + r.play_date] > maxDay) reasons.push('many');
+    if (reasons.length) out.push({ game_id: r.game_id, student_name: r.student_name, play_date: r.play_date, reasons: reasons });
+  }
+  return out;
+}
+
+(function () {
+  'use strict';
+  // where the rankings come from: query(filters, cb) → cb(result) or cb(null) when it could not be loaded
+  var ART = 'assets/jump/';
+  // 랭킹 API 주소 (GORAE JUMP RANKING API 웹 앱의 /exec 주소). 비어 있으면 '불러올 수 없어요'만 보입니다.
+  var JUMP_API_URL = 'https://script.google.com/macros/s/AKfycbzuZzPe9vU8kOzx59ISUxousco8IYweYljOqe5rpyxDVLq1a4U7ma1bRyrjYAuuTYLmtg/exec';
+  function query(o, cb) {
+    if (!JUMP_API_URL) { cb(null); return; }
+    var q = 'period=' + encodeURIComponent(o.period) + (o.year ? '&year=' + o.year : '') + (o.book ? '&book=' + encodeURIComponent(o.book) : '') + (o.course ? '&course=' + encodeURIComponent(o.course) : '');
+    fetch(JUMP_API_URL + (JUMP_API_URL.indexOf('?') < 0 ? '?' : '&') + q).then(function (r) { return r.json(); }).then(function (d) { cb(d && d.ok ? d : null); }).catch(function () { cb(null); });
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  var COLORS = { stair: '246 199 88', high: '255 158 203', vocab: '52 226 210', combo: '168 128 255', daily: '120 220 130', xp: '84 146 255' };
+  // 16x16 pixel icons, drawn as rows of characters ('#' = filled)
+  var ICONS = {
+    stair: ['................', '................', '............####', '............####', '............####', '........########', '........########', '........########', '....############', '....############', '....############', '################', '################', '################', '................', '................'],
+    high: ['................', '.##############.', '.##############.', '###.########.###', '#.#.########.#.#', '#.#.########.#.#', '###.########.###', '.##.########.##.', '....########....', '.....######.....', '......####......', '.......##.......', '.......##.......', '.....######.....', '....########....', '................'],
+    vocab: ['................', '.######..######.', '.#....####....#.', '.#.##..##..##.#.', '.#....####....#.', '.#.##..##..##.#.', '.#....####....#.', '.#.##..##..##.#.', '.#....####....#.', '.#.##..##..##.#.', '.#....####....#.', '.######..######.', '.......##.......', '................', '................', '................'],
+    combo: ['................', '.........####...', '........####....', '.......####.....', '......####......', '.....####.......', '....#########...', '...#########....', '.......####.....', '......####......', '.....####.......', '....####........', '...####.........', '...##...........', '................', '................'],
+    daily: ['................', '...##......##...', '...##......##...', '.##############.', '.##############.', '.#............#.', '.#..##..##..#.#.', '.#..##..##....#.', '.#............#.', '.#..##..##..#.#.', '.#..##..##..#.#.', '.#............#.', '.##############.', '................', '................', '................'],
+    xp: ['................', '.......##.......', '......####......', '.....######.....', '....########....', '...##########...', '..############..', '......####......', '......####......', '......####......', '......####......', '......####......', '......####......', '......####......', '................', '................']
+  };
+  function icon(id) {
+    var out = '';
+    ICONS[id].forEach(function (line, y) { for (var x = 0; x < 16; x++) if (line.charAt(x) === '#') { var w = 1; while (x + w < 16 && line.charAt(x + w) === '#') w++; out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1"/>'; x += w - 1; } });
+    return '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' + out + '</svg>';
+  }
+  var PERIODS = [['week', '이번 주'], ['lastweek', '지난주'], ['month', '이번 달'], ['lastmonth', '지난달'], ['year', '연도별'], ['all', '전체']];
+  var state = { board: 'stair', period: 'week', year: 0, book: '', course: '', more: false };
+  var base = { books: [], years: [] }, asked = 0;      // base: lists of books and years, loaded once
+  var bookOnly = function () { return JUMP_RANK_CONFIG.bookOnly.indexOf(state.board) >= 0; };
+  var num = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  $('boards').innerHTML = JUMP_BOARDS.map(function (b) {
+    return '<button type="button" role="tab" data-b="' + b.id + '" style="--c:' + COLORS[b.id] + '">' + icon(b.id) + '<b>' + b.ko + '</b><small>' + b.title + '</small></button>'; }).join('');
+  $('periods').innerHTML = PERIODS.map(function (p) { return '<button type="button" data-p="' + p[0] + '">' + p[1] + '</button>'; }).join('');
+  function fillLists() {
+    $('yearSel').innerHTML = base.years.slice().reverse().map(function (y) { return '<option value="' + y + '">' + y + '년</option>'; }).join('');
+    if (!state.year && base.years.length) state.year = base.years[base.years.length - 1];
+    $('yearSel').value = state.year;
+    $('courseSel').innerHTML = '<option value="">전체 과정</option>' + JUMP_COURSES.filter(function (c) { return base.books.some(function (b) { return b.course === c.id; }); })
+      .map(function (c) { return '<option value="' + c.id + '">' + c.ko + '</option>'; }).join('');
+  }
+
+  function fillBooks() {
+    var inCourse = base.books.filter(function (b) { return !state.course || b.course === state.course; });
+    if (state.book && !inCourse.some(function (b) { return b.id === state.book; })) state.book = '';
+    // 교재별이 기본인 랭킹: 과정을 골랐으면 "그 과정 전체"도 고를 수 있고, 과정을 안 골랐으면 교재 하나를 꼭 고릅니다
+    var allLabel = state.course ? '이 과정 전체' : '전체 교재', allowAll = !bookOnly() || !!state.course;
+    $('bookSel').innerHTML = (allowAll ? '<option value="">' + allLabel + '</option>' : '') + inCourse.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>'; }).join('');
+    if (!allowAll && !state.book) state.book = inCourse.length ? inCourse[0].id : '';
+    $('bookSel').value = state.book;
+  }
+  function render() {
+    var b = JUMP_BOARDS.filter(function (x) { return x.id === state.board; })[0];
+    fillBooks();
+    Array.prototype.forEach.call($('boards').children, function (el) { el.setAttribute('aria-selected', el.getAttribute('data-b') === state.board); });
+    Array.prototype.forEach.call($('periods').children, function (el) { el.setAttribute('aria-pressed', el.getAttribute('data-p') === state.period); });
+    $('yearWrap').hidden = state.period !== 'year';
+    $('board').style.setProperty('--acc', COLORS[b.id]);
+    var mine = ++asked;
+    query({ period: state.period, year: state.year, book: state.book, course: state.course }, function (res) { if (mine === asked) draw(b, res); });
+  }
+  function draw(b, res) {
+    if (!res) { $('bTitle').innerHTML = b.title + '<span>' + b.ko + '</span>'; $('bPeriod').textContent = ''; $('bRule').textContent = '';
+      $('bBody').innerHTML = '<div class="empty"><img src="' + ART + 'gorae-idle.png" alt=""><b>지금은 랭킹을 불러올 수 없어요</b><span>잠시 뒤에 다시 열어 주세요.</span></div>'; return; }
+    var list = res.boards[b.id], per = res.period, bookName = state.book ? (base.books.filter(function (x) { return x.id === state.book; })[0] || {}).name
+      : state.course ? (JUMP_COURSES.filter(function (c) { return c.id === state.course; })[0] || {}).ko + ' 과정 전체' : '전체 교재';
+    $('bTitle').innerHTML = b.title + '<span>' + b.ko + '</span>';
+    $('bPeriod').textContent = per.label + (per.type === 'all' ? '' : ' · ' + per.from.slice(5).replace('-', '.') + '~' + per.to.slice(5).replace('-', '.')) + ' · ' + bookName;
+    $('bRule').textContent = b.note + (b.id === 'vocab' ? ' · ' + res.vocabMin.games + '판, ' + res.vocabMin.questions + '문제 이상 푼 학생만' : '');
+    var val = function (e) { return (b.id === 'vocab' ? e.value.toFixed(1) : num(e.value)) + '<small>' + b.unit + '</small>'; };
+    if (!list.length) {
+      var why = b.id === 'vocab' && res.vocabWaiting ? '아직 기준(' + res.vocabMin.games + '판, ' + res.vocabMin.questions + '문제)을 채운 친구가 없어요. 도전 중인 친구 ' + res.vocabWaiting + '명!'
+        : (state.period === 'week' || state.period === 'month') ? '첫 번째로 이름을 올려 볼까요?' : '이 기간에는 기록이 없어요.';
+      $('bBody').innerHTML = '<div class="empty"><img src="' + ART + 'gorae-idle.png" alt=""><b>아직 기록이 없어요</b><span>' + why + '</span></div>';
+      return;
+    }
+    // podium: every child sharing rank 1, 2, 3 stands on that step
+    var pod = [2, 1, 3].map(function (rk) {
+      var es = list.filter(function (e) { return e.rank === rk; });
+      if (!es.length) return '<div class="pod r' + rk + ' none"><div class="who">아직 비어 있어요</div><div class="step">' + rk + '</div></div>';
+      return '<div class="pod r' + rk + '">' + (rk === 1 ? '<img src="' + ART + 'gorae-victory.png" alt="">' : '') + '<div class="who">' + es.map(function (e) { return esc(e.name); }).join(' · ') + '</div><div class="val">' + val(es[0]) + '</div><div class="step">' + rk + '</div></div>';
+    }).join('');
+    var rest = list.filter(function (e) { return e.rank > 3; }), shown = state.more ? rest : rest.slice(0, 7);
+    var li = shown.map(function (e) {
+      return '<li><span class="no">' + e.rank + '</span><span class="nm">' + esc(e.name) + (e.detail && b.id === 'vocab' ? '<small>' + e.detail + '</small>' : '') + '</span><span class="vl">' + val(e) + '</span></li>'; }).join('');
+    $('bBody').innerHTML = '<div class="podium">' + pod + '</div>' + (li ? '<ol class="list">' + li + '</ol>' : '') +
+      (rest.length > 7 ? '<button type="button" class="more" id="moreBtn">' + (state.more ? '접기' : '전체 ' + list.length + '명 모두 보기') + '</button>' : '');
+    if ($('moreBtn')) $('moreBtn').addEventListener('click', function () { state.more = !state.more; render(); });
+  }
+  $('boards').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; var was = bookOnly(); state.board = b.getAttribute('data-b'); if (was && !bookOnly() && !state.course) state.book = '';   // 성실왕·성장왕은 전체 교재 통합이 기본
+    state.more = false; render(); });
+  $('periods').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; state.period = b.getAttribute('data-p'); state.more = false; render(); });
+  $('yearSel').addEventListener('change', function () { state.year = +$('yearSel').value; render(); });
+  $('bookSel').addEventListener('change', function () { state.book = $('bookSel').value; state.more = false; render(); });
+  $('courseSel').addEventListener('change', function () { state.course = $('courseSel').value; state.more = false; render(); });
+  window.__jumpLive = { state: state, render: render };
+  $('bBody').innerHTML = '<div class="empty"><span>랭킹을 불러오는 중…</span></div>';
+  query({ period: 'all', year: 0, book: '', course: '' }, function (res) { if (res) base = res; fillLists(); render(); });
+})();
+</script>
+</body>
+</html>
