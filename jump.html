@@ -283,7 +283,7 @@ function jumpReview_(rows, limits) {
   // where the rankings come from: query(filters, cb) → cb(result) or cb(null) when it could not be loaded
   var ART = 'assets/jump/';
   // 랭킹 API 주소 (GORAE JUMP RANKING API 웹 앱의 /exec 주소). 비어 있으면 '불러올 수 없어요'만 보입니다.
-  var JUMP_API_URL = 'https://script.google.com/macros/s/AKfycbzuZzPe9vU8kOzx59ISUxousco8IYweYljOqe5rpyxDVLq1a4U7ma1bRyrjYAuuTYLmtg/exec';
+  var JUMP_API_URL = 'https://script.google.com/macros/s/AKfycbysHP3LFNsD30TSXtKjCrq5qV--KZrL-fWK4Li7j6cuEMpJ9aOQQmwO0d1eR-3kzT4/exec';
   function query(o, cb) {
     if (!JUMP_API_URL) { cb(null); return; }
     var q = 'period=' + encodeURIComponent(o.period) + (o.year ? '&year=' + o.year : '') + (o.book ? '&book=' + encodeURIComponent(o.book) : '') + (o.course ? '&course=' + encodeURIComponent(o.course) : '');
