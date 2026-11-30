@@ -1422,3 +1422,125 @@ function initNowLearning() {
 }
 
 initNowLearning();
+
+/* =====================================================================
+   [V15] JUST PLAYED JUMP · 벨루가의 계단 (2026-11-30)
+   - GORAE JUMP 랭킹 API(학원 계정, 시트 읽기 전용)의 ?view=recent: 오늘 끝난 판 수·학생 수·평가 클리어 수 + 최근 20판
+   - 한 판 = { time, name(서버에서 가림), book, stage, mode(eval|practice|survival), cleared, stairs, stars } — 그 밖의 값은 읽지 않음
+   - 60초마다 다시 조회 (탭이 숨겨지면 멈춤). 기존 LIVE 갱신·NOW LEARNING 과는 완전히 별도
+   - 옛 답(view 없음)·실패면 섹션을 숨김 → 기존 화면과 같음. 이미 받은 목록은 3분까지 유지
+   ===================================================================== */
+const JUMP_RECENT_URL = "https://script.google.com/macros/s/AKfycbysHP3LFNsD30TSXtKjCrq5qV--KZrL-fWK4Li7j6cuEMpJ9aOQQmwO0d1eR-3kzT4/exec?view=recent";
+const JUMP_REFRESH_MS = 60000;
+const jumpState = { timer: 0, lastOkAt: 0, key: null, inFlight: false, rendered: false };
+const JUMP_MODE_LABEL = { practice: "연습", survival: "서바이벌" };
+
+const jumpItemKey = (p) => `J|${p.time}|${p.student}|${p.course}|${p.unit}|${p.mode}|${p.stairs}`;
+function buildJumpCard(p) {
+  const li = document.createElement("li");
+  li.className = `jd-card jd-card--jump${p.cleared ? " is-clear" : ""}`;
+  li.innerHTML = '<div class="jd-top"><div class="jd-meta"><p class="jd-time"></p><p class="jd-name"></p></div></div><p class="jd-course"></p><p class="jd-foot"><span class="jd-done"></span><span class="jd-set"></span></p>';
+  li.querySelector(".jd-top").prepend(makeAvatar(p));
+  li.querySelector(".jd-time").textContent = p.time;
+  li.querySelector(".jd-name").textContent = p.student;
+  li.querySelector(".jd-course").textContent = `${p.course} ${p.unit}`.trim();
+  const done = p.cleared ? `CLEAR ${"★".repeat(p.stars)}`.trim() : JUMP_MODE_LABEL[p.mode] || "평가 도전";
+  li.querySelector(".jd-done").textContent = done;
+  li.querySelector(".jd-set").textContent = p.stairs > 0 ? `계단 ${p.stairs}` : "";
+  li.setAttribute("aria-label", `${p.time} ${p.student} ${p.course} ${p.unit} ${done}${p.stairs > 0 ? " 계단 " + p.stairs : ""}`);
+  return li;
+}
+
+function renderJumpRecent(data) {
+  const games = (Array.isArray(data.recent) ? data.recent : [])
+    .map((g) => {
+      const student = maskName(g && g.name); // 서버에서 이미 가렸어도 한 번 더
+      if (!student) return null;
+      const mode = g.mode === "practice" || g.mode === "survival" ? g.mode : "eval";
+      const cleared = mode === "eval" && g.cleared === true;
+      const stage = cleanText(g.stage);
+      const p = {
+        time: /^\d{2}:\d{2}$/.test(String(g.time)) ? g.time : "",
+        student,
+        course: cleanText(g.book) || "벨루가의 계단",
+        unit: stage ? `STAGE ${stage}` : "",
+        mode,
+        cleared,
+        stairs: Math.max(0, Math.floor(toCount(g.stairs))),
+        stars: cleared ? Math.min(3, Math.max(0, Math.floor(toCount(g.stars)))) : 0,
+      };
+      p._key = jumpItemKey(p);
+      return p;
+    })
+    .filter(Boolean)
+    .slice(0, DRILL_CARD_COUNT);
+  const plays = toCount(data.plays), players = toCount(data.players), clears = toCount(data.clears);
+  const key = JSON.stringify([plays, players, clears, games.map((g) => g._key)]);
+  $("#jumpPanel").hidden = false;
+  if (key === jumpState.key) return; // 바뀐 게 없으면 다시 그리지 않음
+  jumpState.key = key;
+  const sum = $("#jumpSum");
+  sum.replaceChildren();
+  if (plays > 0) {
+    const parts = [["오늘 ", plays, "판"], [" · ", players, "명"]];
+    if (clears > 0) parts.push([" · 클리어 ", clears, ""]);
+    for (const [before, n, after] of parts) {
+      const b = document.createElement("b");
+      b.textContent = String(n);
+      sum.append(before, b, after);
+    }
+  }
+  syncList($("#jumpCards"), games, buildJumpCard, { animateNew: jumpState.rendered });
+  $("#jumpEmpty").hidden = games.length > 0;
+  jumpState.rendered = true;
+}
+
+function hideJumpRecent() {
+  $("#jumpPanel").hidden = true;
+  jumpState.key = null;
+}
+
+async function refreshJumpRecent() {
+  if (document.hidden || jumpState.inFlight) return;
+  jumpState.inFlight = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    // 커스텀 헤더 없이 단순 GET (Apps Script CORS 호환)
+    const res = await fetch(JUMP_RECENT_URL, { cache: "no-store", signal: controller.signal, redirect: "follow" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || data.ok !== true || data.view !== "recent") {
+      hideJumpRecent(); // 옛 답(랭킹만)이나 "unavailable" → 섹션 숨김
+    } else {
+      renderJumpRecent(data);
+      jumpState.lastOkAt = Date.now();
+    }
+  } catch (err) {
+    console.warn("[GORAE LIVE] JUMP 기록 갱신 실패:", err);
+    if (Date.now() - jumpState.lastOkAt > NOW_STALE_MS) hideJumpRecent();
+  } finally {
+    clearTimeout(timeout);
+    jumpState.inFlight = false;
+  }
+}
+
+function scheduleJumpRecent() {
+  clearTimeout(jumpState.timer);
+  if (document.hidden) return;
+  jumpState.timer = setTimeout(async () => {
+    await refreshJumpRecent();
+    scheduleJumpRecent();
+  }, JUMP_REFRESH_MS);
+}
+
+function initJumpRecent() {
+  if (DEMO_MODE) return;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTimeout(jumpState.timer);
+    else refreshJumpRecent().then(scheduleJumpRecent);
+  });
+  refreshJumpRecent().then(scheduleJumpRecent);
+}
+
+initJumpRecent();

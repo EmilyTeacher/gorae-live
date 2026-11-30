@@ -21,7 +21,7 @@
   <link rel="preload" as="image" href="assets/gorae-whale.webp" />
 
   <!-- ?v= : 배포할 때마다 값을 바꾸면 브라우저 캐시와 섞이지 않고 CSS/JS가 함께 새로 로드됨 -->
-  <link rel="stylesheet" href="style.css?v=20261120-school14" />
+  <link rel="stylesheet" href="style.css?v=20261130-jump15" />
   <link rel="stylesheet" href="history.css?v=20261105-galaxy2" />
 </head>
 <body>
@@ -40,6 +40,7 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.5 5.4 3.1 8 8.5 8.5v.1c-5.4.5-8 3.1-8.5 8.5h-.1c-.5-5.4-3.1-8-8.5-8.5V10c5.4-.5 8-3.1 8.5-8.5h.1Z"/></symbol>
     <symbol id="i-radio" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.1 5.1a9.8 9.8 0 0 0 0 13.8M18.9 5.1a9.8 9.8 0 0 1 0 13.8"/></g></symbol>
     <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8.5l4.6 3.6L12 5l4.4 7.1L21 8.5 19.4 18H4.6L3 8.5ZM4.8 19.5h14.4v1.8H4.8z"/></symbol>
+    <symbol id="i-stairs" viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 21.5v-4.6h4.8v-4.6h4.8V7.7h4.8V3.1h4.6v18.4H2.5Z"/></symbol>
   </svg>
 
   <!-- 배경: 밤바다 (은은한 바다 빛 / 별 / 보케) -->
@@ -186,6 +187,19 @@
       </header>
       <ol class="jd-list" id="schoolCards" aria-label="최근 학교 시험 대비 완료"></ol>
       <p class="jd-empty" id="schoolEmpty" hidden>오늘의 첫 학교 시험 대비 완료를 기다리고 있어요</p>
+    </section>
+
+    <!-- ②-4 JUST PLAYED JUMP (벨루가의 계단): JUMP 랭킹 API ?view=recent (오늘 끝난 판, 최신순, 이름은 서버에서 가림).
+         이 주소가 아직 옛 답(view 없음)을 주거나 못 받아오면 섹션 자체를 숨김 → 기존 화면과 동일 -->
+    <section class="panel jd jd--jump" id="jumpPanel" aria-labelledby="jjTitle" hidden>
+      <header class="panel-head">
+        <svg class="head-icon jump-ic" aria-hidden="true"><use href="#i-stairs" /></svg>
+        <h2 id="jjTitle">JUST PLAYED JUMP</h2>
+        <p class="head-sub">방금, 벨루가의 계단을 올랐어요!</p>
+      </header>
+      <p class="jj-sum" id="jumpSum" aria-live="polite"></p>
+      <ol class="jd-list" id="jumpCards" aria-label="최근 벨루가의 계단 게임"></ol>
+      <p class="jd-empty" id="jumpEmpty" hidden>오늘의 첫 계단을 기다리고 있어요</p>
     </section>
 
     <!-- ========================= BOARD ========================= -->
@@ -376,7 +390,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261120-school14"></script>
+  <script src="app.js?v=20261130-jump15"></script>
   <script type="module" src="history.js?v=20261116-all-ranks"></script>
 </body>
 </html>

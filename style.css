@@ -1991,3 +1991,15 @@ html.dm-open { overflow: hidden; }
 .tk-school { color: #fff; }
 .tk-school b { font-weight: 600; color: #9af0c4; }
 .pass-chip.is-school { border-color: rgb(95 227 161 / 0.9); background: rgb(95 227 161 / 0.16); color: #e2fff0; box-shadow: 0 0 10px rgb(95 227 161 / 0.35); }
+
+/* ---------- [V15] JUST PLAYED JUMP · 벨루가의 계단 (ice blue) — SCHOOL 카드와 같은 구조, 색만 다름. 평가 클리어는 금색 ---------- */
+.jd--jump { --jump: 125 211 252; border-color: rgb(var(--jump) / 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 26px rgb(var(--jump) / 0.12); }
+.jd--jump[hidden] { display: none; }
+.head-icon.jump-ic { color: rgb(125 211 252); filter: drop-shadow(0 0 6px rgb(125 211 252 / 0.7)); }
+.jj-sum { margin: -4px 0 10px; font-size: 0.86rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.jj-sum b { font-weight: 800; color: #fff; }
+.jj-sum:empty { display: none; }
+.jd-card--jump { --jump: 125 211 252; border-color: rgb(var(--jump) / 0.45); background: linear-gradient(165deg, rgb(var(--jump) / 0.16), rgba(8, 16, 40, 0.88) 70%); box-shadow: inset 0 0 18px rgb(var(--jump) / 0.08); }
+.jd-card--jump .jd-done { border-color: rgb(var(--jump) / 0.9); color: #e6f6ff; box-shadow: 0 0 10px rgb(var(--jump) / 0.35), inset 0 0 8px rgb(var(--jump) / 0.2); }
+.jd-card--jump .jd-set { color: rgb(var(--jump) / 0.95); }
+.jd-card--jump.is-clear .jd-done { border-color: rgb(var(--gold) / 0.95); color: #fff3d6; box-shadow: 0 0 10px rgb(var(--gold) / 0.4), inset 0 0 8px rgb(var(--gold) / 0.2); }
