@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {periodRange,periodMonths,inRange,sheetRecords,jumpRecords,maskName,activityType} from './activity-model.js';
+const midnight=new Date('2026-12-31T15:00:00Z');
+assert.deepEqual(periodMonths(periodRange('yesterday',midnight)),[{year:2026,month:12}]);
+assert.deepEqual(periodMonths(periodRange('week',midnight)),[{year:2026,month:12},{year:2027,month:1}]);
+const range=periodRange('today',midnight);
+assert(!inRange({at:'2026-12-31T14:59:59Z'},range));assert(inRange({at:'2026-12-31T15:00:00Z'},range));assert(!inRange({at:'2027-01-01T15:00:00Z'},range));
+assert.equal(maskName('김가현'),'김○현');assert.equal(maskName('김*현'),'김○현');
+const records=sheetRecords({generatedAt:'2026-12-02T12:00:00+09:00',school:{recent:[{date:'2026-12-01',time:'21:00',student:'김가현',exam:'hansol-5-2',lesson:10,stage:'learn'}]},details:{drills:[{student:'이가현',time:'11:00',course:'단어장',unit:'Day 1',set:1,setCount:2}],testPasses:[{student:'김가현',time:'11:00'}]}});
+assert.equal(records.length,2);assert.equal(records[0].student,'이○현');assert.equal(records[1].at,'2026-12-01T21:00:00+09:00');assert(!inRange(records[1],periodRange('today',new Date('2026-12-02T00:00:00Z'))));
+assert.equal(jumpRecords({ok:true,view:'rankings',recent:[]}).length,0);
+const jump=jumpRecords({ok:true,view:'recent',today:'2026-12-02',recent:[{name:'김가현',time:'10:00',book:'단어장',mode:'practice',stairs:15}]});assert.equal(jump[0].student,'김○현');assert.match(jump[0].unit,/연습.*15계단/);
+assert.equal(activityType({area:'school',activity:'읽기 연습'}),'reading');assert.equal(activityType({area:'grammar',activity:'문법 과제 제출'}),'grammar');assert.equal(activityType({area:'phonics',activity:'단어 TEST'}),'phonics');
+console.log('activity: KST boundaries, cross-month weeks, source dates, masking, no duplicate TEST and JUMP validation passed');
