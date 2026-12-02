@@ -6,6 +6,53 @@ const $=s=>root.querySelector(s),label={yesterday:'어제',today:'오늘',week:'
 function node(tag,cls,text){const n=document.createElement(tag);n.className=cls||'';if(text!=null)n.textContent=text;return n}
 const cards=new Map();
 for(const [id,title,,english] of ACTIVITY_TYPES){const article=node('article','stat stat--blue activity-stat');const number=node('strong','activity-number','—');const name=node('p','stat-ko',title);article.append(number,name,node('p','stat-en',english));article.dataset.activityStat=id;document.querySelector('.stats').append(article);cards.set(id,number)}
+function openActivity(id){
+ state.area=id;state.limit=20;render();
+ const titles={all:'학습 학생',drill:'DRILL 완료',test:'TEST PASS',...Object.fromEntries(ACTIVITY_TYPES.map(([key,title])=>[key,title]))};
+ dialogTitle.textContent=label[state.period]+' '+titles[id]+' · 참여 기록';
+ renderDialog();
+ if(!dialog.open)dialog.showModal();
+}
+function publicRecords(){
+ return [...state.records,...sheetRecords(state.live),...jumpRecords(state.jump)].filter(r=>inRange(r,periodRange(state.period))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+}
+const dialog=node('dialog','learning-history activity-record-dialog');
+dialog.id='activityRecordDialog';dialog.setAttribute('aria-labelledby','activityDialogTitle');
+Object.assign(dialog.style,{width:'min(94vw,960px)',maxHeight:'85vh',margin:'auto',padding:'24px',background:'#0a1631',color:'#eef3ff',border:'1px solid #496495',borderRadius:'18px'});
+const dialogHead=node('header','ha-heading'),dialogTitle=node('h2','');dialogTitle.id='activityDialogTitle';dialogTitle.style.fontSize='22px';
+const close=node('button','','닫기');close.type='button';close.addEventListener('click',()=>dialog.close());dialogHead.append(dialogTitle,close);
+const dialogMeta=node('p','ha-status'),dialogList=node('ol','ha-records'),dialogEmpty=node('p','ha-empty'),dialogMore=node('button','ha-more','더 보기');
+dialogList.style.maxHeight='55vh';dialogMore.type='button';let dialogLimit=20;
+dialogMore.addEventListener('click',()=>{dialogLimit+=20;renderDialog()});
+dialog.append(dialogHead,dialogMeta,dialogList,dialogEmpty,dialogMore);
+document.body.append(dialog);
+dialog.addEventListener('close',()=>{dialogLimit=20});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const box=dialog.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()}});
+function recordRow(r){
+ const li=node('li','ha-record'),date=node('time','',new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(r.at)));
+ date.dateTime=r.at;
+ const copy=node('div','ha-record-copy');copy.append(node('strong','',r.student+' · '+r.course),node('span','',r.unit));li.append(date,copy,node('span','ha-tag',r.activity));return li;
+}
+function renderDialog(){
+ const records=publicRecords().filter(r=>state.area==='all'||r.type===state.area);
+ dialogList.replaceChildren(...records.slice(0,dialogLimit).map(recordRow));
+ dialogMeta.textContent='최근 공개 기록 '+records.length+'건 · 이름, 교재, 학습 내용, 시간을 확인하실 수 있습니다.';
+ dialogEmpty.hidden=records.length>0;
+ dialogEmpty.textContent=root.getAttribute('aria-busy')==='true'?'참여 기록을 불러오는 중입니다.':'이 기간에 조회 가능한 상세 기록이 없습니다. 일부 활동은 기간별 총계와 최근 내역의 제공 범위가 다릅니다.';
+ dialogMore.hidden=dialogLimit>=records.length;
+ dialogMore.textContent='더 보기 ('+Math.min(dialogLimit,records.length)+' / '+records.length+')';
+}
+for(const [id,number]of cards){
+ const card=number.closest('article');card.setAttribute('role','button');card.tabIndex=0;card.setAttribute('aria-haspopup','dialog');card.setAttribute('aria-controls',dialog.id);card.style.cursor='pointer';
+ card.addEventListener('click',()=>openActivity(id));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openActivity(id)}});
+}
+const originalKinds={drill:'drill',pass:'test'};
+document.querySelector('.stats').addEventListener('click',e=>{
+ const card=e.target.closest('[data-detail]');if(!card||!Object.hasOwn(originalKinds,card.dataset.detail))return;e.preventDefault();e.stopImmediatePropagation();openActivity(originalKinds[card.dataset.detail]);
+},true);
+document.querySelector('.stats').addEventListener('keydown',e=>{
+ const card=e.target.closest('[data-detail]');if(!card||!Object.hasOwn(originalKinds,card.dataset.detail)||!['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();openActivity(originalKinds[card.dataset.detail]);
+},true);
 function validRecord(r){return r&&typeof r.id==='string'&&typeof r.activity==='string'&&typeof r.area==='string'&&typeof r.student==='string'&&Number.isFinite(Date.parse(r.at))?{id:r.id,student:maskName(r.student),area:r.area,activity:r.activity,course:String(r.course??''),unit:String(r.unit??''),at:r.at,type:activityType(r)}:null}
 function render(){
  const range=periodRange(state.period),all=[...state.records,...sheetRecords(state.live),...jumpRecords(state.jump)].filter(r=>inRange(r,range)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
@@ -30,6 +77,7 @@ function render(){
  // API recent lists can be shorter than period totals. Never describe a preview as complete history.
  $('#activityNote').textContent='이름은 가려서 표시합니다. DRILL·모의고사·학교 시험 대비·벨루가의 계단의 최근 내역은 각 서비스에서 제공하는 범위이며, 상단 기간별 집계와 건수가 다를 수 있습니다. 벨루가의 계단 횟수는 오늘 기준이며 기간별 순위는 아래에서 확인하세요.';
  root.querySelectorAll('[data-activity-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activityFilter===state.area)));
+ if(dialog.open)renderDialog();
 }
 async function get(url,headers,signal){const r=await fetch(url,{headers,signal});if(!r.ok)throw Error();const d=await r.json();if(d.version!==1||!Array.isArray(d.records))throw Error();return d}
 async function load(){const sequence=++state.sequence;state.controller?.abort();const controller=new AbortController();state.controller=controller;const timer=setTimeout(()=>controller.abort(),25000);root.setAttribute('aria-busy','true');
