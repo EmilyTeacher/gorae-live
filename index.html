@@ -21,8 +21,8 @@
   <link rel="preload" as="image" href="assets/gorae-whale.webp" />
 
   <!-- ?v= : 배포할 때마다 값을 바꾸면 브라우저 캐시와 섞이지 않고 CSS/JS가 함께 새로 로드됨 -->
-  <link rel="stylesheet" href="style.css?v=20261130-jump15" />
-  <link rel="stylesheet" href="history.css?v=20261105-galaxy2" />
+  <link rel="stylesheet" href="style.css?v=20261202-all-records" />
+  <link rel="stylesheet" href="history.css?v=20261202-all-records" />
 </head>
 <body>
 
@@ -115,7 +115,7 @@
 
 
     <p class="ha-jump"><a href="#learningHistory">전 영역 학습 기록 · 지난달·지난해 랭킹 보기 →</a></p>
-    <p class="ha-jump"><a href="jump.html">GORAE JUMP 랭킹 보기 →</a></p>
+
     <div class="period-bar">
       <div class="period-tabs" role="tablist" aria-label="기간 선택">
         <button type="button" class="period-tab" role="tab" data-period="yesterday" aria-selected="false" hidden>YESTERDAY</button>
@@ -150,11 +150,26 @@
           <span class="stat-icon"><svg><use href="#i-users" /></svg></span>
           <p class="stat-num"><span data-stat="learners">–</span><small>명</small></p>
         </div>
-        <p class="stat-ko"><span data-period-ko>오늘</span> 학습 학생</p>
+        <p class="stat-ko"><span data-period-ko>오늘</span> 단어 학습 학생</p>
         <p class="stat-en">LEARNERS</p>
       </article>
     </section>
 
+
+    <section class="learning-history activity-overview" id="allActivity" aria-labelledby="activityTitle">
+      <header class="ha-heading"><div><h2 id="activityTitle">ALL LEARNING RECORDS</h2><p class="ha-intro"><span id="activityPeriod">오늘</span> · 아이들의 모든 학습 활동을 한곳에</p></div><button type="button" id="activityReload">새로고침</button></header>
+      <div class="ha-areas" id="activityFilters" role="group" aria-label="학습 활동 선택"></div>
+      <p class="ha-status" id="activityStatus" role="status" aria-live="polite">학습 기록 연결 중…</p>
+      <ol class="ha-records" id="activityList" aria-label="전체 활동의 최근 공개 학습 기록"></ol>
+      <p class="ha-empty" id="activityEmpty">학습 기록을 불러오고 있어요.</p>
+      <button type="button" class="ha-more" id="activityMore" hidden>더 보기</button>
+      <p class="ha-note" id="activityNote"></p>
+    </section>
+
+    <section class="learning-history jump-integrated" id="belugaRanking" aria-labelledby="belugaTitle">
+      <header class="ha-heading"><div><h2 id="belugaTitle">벨루가의 계단</h2><p class="ha-intro">계단왕 · 최고 기록왕 · 어휘왕 · 콤보왕 · 성실왕 · 성장왕</p></div></header>
+      <iframe id="jumpRankingFrame" src="jump.html?embedded=1&amp;v=20261202-all-records" title="벨루가의 계단 전체 랭킹" loading="lazy" style="display:block;width:100%;height:900px;border:0"></iframe>
+    </section>
 
     <!-- ② JUST COMPLETED DRILL: API details.drills(오늘, SET별 최근 완료, 최신순) — DRILL → TEST 순서라 JUST PASSED보다 먼저 -->
     <section class="panel jd" aria-labelledby="jdTitle">
@@ -390,7 +405,8 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261130-jump15"></script>
+  <script src="app.js?v=20261202-all-records"></script>
+  <script type="module" src="activity.js?v=20261202-all-records"></script>
   <script type="module" src="history.js?v=20261116-all-ranks"></script>
 </body>
 </html>
