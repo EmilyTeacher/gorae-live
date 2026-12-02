@@ -2003,3 +2003,19 @@ html.dm-open { overflow: hidden; }
 .jd-card--jump .jd-done { border-color: rgb(var(--jump) / 0.9); color: #e6f6ff; box-shadow: 0 0 10px rgb(var(--jump) / 0.35), inset 0 0 8px rgb(var(--jump) / 0.2); }
 .jd-card--jump .jd-set { color: rgb(var(--jump) / 0.95); }
 .jd-card--jump.is-clear .jd-done { border-color: rgb(var(--gold) / 0.95); color: #fff3d6; box-shadow: 0 0 10px rgb(var(--gold) / 0.4), inset 0 0 8px rgb(var(--gold) / 0.2); }
+
+/* All recorded activities share the period controls and the main page. */
+.stats.stats--compact{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.activity-stat{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-height:108px;padding:16px!important;text-align:center}
+.activity-number{font:600 34px/1.2 var(--font-display);color:#d5e9ff}
+.activity-stat .stat-ko{font-size:16px}.activity-stat .stat-en{font-size:14px}
+.activity-overview .ha-intro,.jump-integrated .ha-intro{margin-left:0;font-size:14px}
+.activity-overview .ha-records{max-height:560px}.activity-overview .ha-record-copy strong{font-size:16px}.activity-overview .ha-record-copy>span,.activity-overview .ha-record time,.activity-overview .ha-tag{font-size:14px}
+.activity-overview button,.activity-overview .ha-status{font-size:14px}.activity-overview .ha-note{font-size:13px}
+.jump-integrated{overflow:visible}.jump-integrated iframe{border-radius:12px}
+@media(max-width:600px){.stats.stats--compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.activity-stat{min-height:110px}.activity-overview .ha-record-copy strong{font-size:15px}.activity-overview .ha-areas{flex-wrap:wrap;overflow:visible;margin:0;padding-right:0}.activity-overview .ha-areas button{font-size:14px}.activity-overview .ha-records{max-height:520px}}
+
+.stats.stats--compact .stat{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:116px;text-align:center;padding:14px;gap:4px}
+.stats.stats--compact .stat-ko,.stats.stats--compact .stat-en{align-self:center;grid-area:auto;margin:0;padding:0;font-size:14px}
+.stats.stats--compact .stat-ko{font-size:16px}.stats.stats--compact .stat-top{flex-direction:row}
+.stats.stats--compact .activity-number{font-size:34px}
