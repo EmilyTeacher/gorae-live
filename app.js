@@ -751,6 +751,7 @@ function setLeaderPeriod(period) {
   if (period === "month" && !monthReady(state.data)) return;
   if (period === "yesterday" && !yesterdayReady(state.data)) return;
   leaderView.period = period;
+  window.dispatchEvent(new CustomEvent("gorae:period", { detail: period }));
   document.querySelectorAll(".leader-tab, .period-tab").forEach((tab) => {
     const on = tab.dataset.period === period;
     tab.setAttribute("aria-selected", on ? "true" : "false");
@@ -1200,7 +1201,10 @@ async function fetchLiveData() {
     // 커스텀 헤더 없이 단순 GET (Apps Script CORS 호환)
     const res = await fetch(API_URL, { cache: "no-store", signal: controller.signal, redirect: "follow" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return normalize(await res.json());
+    const raw = await res.json();
+    window.goraeLiveRaw = raw;
+    window.dispatchEvent(new CustomEvent("gorae:live-data", { detail: raw }));
+    return normalize(raw);
   } finally {
     clearTimeout(timeout);
   }
@@ -1510,6 +1514,8 @@ async function refreshJumpRecent() {
     const res = await fetch(JUMP_RECENT_URL, { cache: "no-store", signal: controller.signal, redirect: "follow" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    window.goraeJumpRaw = data;
+    window.dispatchEvent(new CustomEvent("gorae:jump-data", { detail: data }));
     if (!data || data.ok !== true || data.view !== "recent") {
       hideJumpRecent(); // 옛 답(랭킹만)이나 "unavailable" → 섹션 숨김
     } else {
