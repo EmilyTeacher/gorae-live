@@ -858,7 +858,7 @@ function renderPeriodStats(data) {
   renderDrillStat(v.drill);
   document.querySelectorAll("[data-period-ko]").forEach((el) => { el.textContent = PERIOD_KO[period]; });
   document.querySelectorAll(".stat[data-detail]").forEach((el) => {
-    const on = period === "today" || (period === "yesterday" && !!data.yesterdayDetails); // [V11] 어제도 상세 목록(과제 확인)
+    const on = el.dataset.detail === "drill" || el.dataset.detail === "pass" || period === "today" || (period === "yesterday" && !!data.yesterdayDetails); // [V11] 어제도 상세 목록(과제 확인)
     el.classList.toggle("is-static", !on);
     el.tabIndex = on ? 0 : -1;
     if (on) el.removeAttribute("aria-disabled"); else el.setAttribute("aria-disabled", "true");
