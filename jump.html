@@ -376,6 +376,17 @@ function jumpReview_(rows, limits) {
   $('yearSel').addEventListener('change', function () { state.year = +$('yearSel').value; render(); });
   $('bookSel').addEventListener('change', function () { state.book = $('bookSel').value; state.more = false; render(); });
   $('courseSel').addEventListener('change', function () { state.course = $('courseSel').value; state.more = false; render(); });
+  if (new URLSearchParams(location.search).get('embedded') === '1' && window.parent !== window) {
+    document.querySelector('.top').hidden = true;
+    document.querySelector('.hero').hidden = true;
+    document.querySelector('.gl').style.minHeight = '0';
+    document.querySelector('.gl').style.background = 'transparent';
+    document.querySelector('.page').style.maxWidth = 'none';
+    document.querySelector('.page').style.padding = '0';
+    var reportHeight = function () { window.parent.postMessage({type:'gorae:jump-height',height:Math.ceil(document.querySelector('.gl').getBoundingClientRect().height)+8},location.origin); };
+    new ResizeObserver(reportHeight).observe(document.querySelector('.gl'));
+    window.addEventListener('load',reportHeight);
+  }
   window.__jumpLive = { state: state, render: render };
   $('bBody').innerHTML = '<div class="empty"><span>랭킹을 불러오는 중…</span></div>';
   query({ period: 'all', year: 0, book: '', course: '' }, function (res) { if (res) base = res; fillLists(); render(); });
