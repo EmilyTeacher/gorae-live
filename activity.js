@@ -18,7 +18,7 @@ function publicRecords(){
 }
 const dialog=node('dialog','learning-history activity-record-dialog');
 dialog.id='activityRecordDialog';dialog.setAttribute('aria-labelledby','activityDialogTitle');
-Object.assign(dialog.style,{width:'min(94vw,960px)',maxHeight:'85vh',margin:'auto',padding:'24px',background:'#0a1631',color:'#eef3ff',border:'1px solid #496495',borderRadius:'18px'});
+Object.assign(dialog.style,{width:'min(94vw,960px)',maxHeight:'85vh',margin:'auto',padding:'24px',position:'fixed',inset:'0',height:'fit-content',zIndex:'10000',boxShadow:'0 24px 80px #000a',background:'#0a1631',color:'#eef3ff',border:'1px solid #496495',borderRadius:'18px'});
 const dialogHead=node('header','ha-heading'),dialogTitle=node('h2','');dialogTitle.id='activityDialogTitle';dialogTitle.style.fontSize='22px';
 const close=node('button','','닫기');close.type='button';close.addEventListener('click',()=>dialog.close());dialogHead.append(dialogTitle,close);
 const dialogMeta=node('p','ha-status'),dialogList=node('ol','ha-records'),dialogEmpty=node('p','ha-empty'),dialogMore=node('button','ha-more','더 보기');
@@ -26,6 +26,7 @@ dialogList.style.maxHeight='55vh';dialogMore.type='button';let dialogLimit=20;
 dialogMore.addEventListener('click',()=>{dialogLimit+=20;renderDialog()});
 dialog.append(dialogHead,dialogMeta,dialogList,dialogEmpty,dialogMore);
 document.body.append(dialog);
+const dialogStyle=node('style','','.activity-record-dialog::backdrop{background:rgba(2,7,20,.78)}');document.head.append(dialogStyle);
 dialog.addEventListener('close',()=>{dialogLimit=20});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const box=dialog.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()}});
 function recordRow(r){
